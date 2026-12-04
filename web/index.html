@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sounding: a DNS lab charted in fathoms</title>
+<meta name="description" content="A simulated internet of DNS servers running in your browser: watch a validating resolver sound its way down from the root.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#survey">Skip to the chart</a>
+<header class="cartouche">
+  <svg class="rose" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M32 4 L37 32 L32 60 L27 32 Z"/><path d="M4 32 L32 27 L60 32 L32 37 Z" class="light"/></svg>
+  <div>
+    <h1>Sounding</h1>
+    <p class="sub">A DNS lab charted in fathoms. A validating resolver, written in Go and compiled to WebAssembly, sounds its way down a simulated internet of zones you can break.</p>
+  </div>
+</header>
+
+<main>
+<section class="panel" id="survey" aria-labelledby="survey-h">
+  <h2 id="survey-h">Take a sounding</h2>
+  <form id="ask" class="ask">
+    <label class="wide">Name <input id="qname" name="qname" value="www.example.com" autocomplete="off" spellcheck="false"></label>
+    <label>Type
+      <select id="qtype" name="qtype">
+        <option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>SOA</option><option>SRV</option><option>DNSKEY</option><option>DS</option>
+      </select>
+    </label>
+    <label class="wide">Chart
+      <select id="preset" name="preset"><option value="">Choose a prepared case</option></select>
+    </label>
+    <fieldset class="opts">
+      <legend>Resolver</legend>
+      <label><input type="checkbox" id="o-qmin" checked> QNAME minimisation</label>
+      <label><input type="checkbox" id="o-x20" checked> 0x20 case</label>
+      <label><input type="checkbox" id="o-aggr" checked> Aggressive NSEC</label>
+      <label><input type="checkbox" id="o-stale" checked> Serve stale</label>
+    </fieldset>
+    <button type="submit" id="go">Take a sounding</button>
+  </form>
+  <p id="verdict" class="verdict" role="status" aria-live="polite">Loading the lab&hellip;</p>
+  <p id="about" class="about"></p>
+  <div class="chartbox"><svg id="chart" role="img" aria-label="Depth chart of the resolution"></svg></div>
+</section>
+
+<section class="panel" aria-labelledby="log-h">
+  <h2 id="log-h">Log of soundings</h2>
+  <p class="hint">Each line is one step. Choose a packet to read it decoded.</p>
+  <ol id="log" class="log"></ol>
+  <pre id="packet" class="packet" tabindex="0" aria-label="Decoded packet">No packet chosen yet.</pre>
+</section>
+
+<section class="panel" aria-labelledby="trust-h">
+  <h2 id="trust-h">Chain of trust</h2>
+  <p class="hint">From the trust anchor down: each DS in a parent must match a key that signs the child's key set.</p>
+  <div class="chartbox"><svg id="trust" role="img" aria-label="Chain of trust"></svg></div>
+  <ul id="trustlist" class="trustlist"></ul>
+</section>
+
+<section class="panel" aria-labelledby="cache-h">
+  <h2 id="cache-h">Cache, ageing</h2>
+  <div class="row">
+    <button type="button" id="t60">Wait 1 minute</button>
+    <button type="button" id="t1h">Wait 1 hour</button>
+    <button type="button" id="cut" aria-pressed="false">Cut off example.com</button>
+  </div>
+  <p id="clock" class="hint">Virtual clock: +0 s</p>
+  <canvas id="cache" width="600" height="200" aria-label="Cache entries with remaining TTL"></canvas>
+  <ul id="cachelist" class="cachelist"></ul>
+</section>
+
+<section class="panel" aria-labelledby="race-h">
+  <h2 id="race-h">Poisoning race</h2>
+  <p class="hint">An off-path attacker triggers lookups of random names under bank.com and fires forged answers before the real one lands.</p>
+  <fieldset class="opts">
+    <legend>Defences (random IDs always on)</legend>
+    <label><input type="checkbox" id="d-port"> Random source ports</label>
+    <label><input type="checkbox" id="d-x20"> 0x20 case</label>
+  </fieldset>
+  <div class="row">
+    <label class="small">Forged per race <select id="guesses"><option>100</option><option selected>300</option><option>1000</option></select></label>
+    <button type="button" id="race">Run 400 races</button>
+  </div>
+  <canvas id="racer" width="600" height="220" aria-label="Forged packets racing the genuine reply"></canvas>
+  <p id="raceout" class="verdict" role="status" aria-live="polite"></p>
+</section>
+</main>
+<footer class="foot">
+  <p>Everything runs in this page against simulated servers; no DNS leaves your machine. For study, not a production resolver. <a href="https://github.com/VideoGameOutlaw/sounding">Source</a>.</p>
+</footer>
+<script src="wasm_exec.js"></script>
+<script src="chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

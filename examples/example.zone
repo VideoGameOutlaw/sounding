@@ -1,0 +1,15 @@
+$ORIGIN example.
+$TTL 1h
+@       SOA  ns1 hostmaster ( 2026120301 2h 1h 2w 5m )
+        NS   ns1
+ns1     A    127.0.0.1
+www     A    192.0.2.80
+        AAAA 2001:db8::80
+*.dyn   A    192.0.2.99
+alias   CNAME www
+@       MX   10 mail
+mail    A    192.0.2.25
+_https._tcp SRV 1 1 443 www
+@       CAA  0 issue "ca.example"
+svc     HTTPS 1 . alpn="h2,h3" port=8443
+$INCLUDE extra.zone
